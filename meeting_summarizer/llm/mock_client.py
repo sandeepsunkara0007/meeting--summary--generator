@@ -3,7 +3,8 @@ NOT a quality baseline - it is rule-based and exists for development/testing."""
 import re
 from typing import List, Tuple, Type
 
-from ..schemas import (ActionItemRaw, ActionItemsOut, AgendaOut, DecisionRaw, DecisionsOut, TopicRaw)
+from ..domain.schemas import (ActionItemRaw, ActionItemsOut, AgendaOut, DecisionRaw,
+                              DecisionsOut, TopicRaw)
 from .base import LLMClient, T
 
 _LINE = re.compile(r"^\s*(?:\[[\d:]+\]\s*)?([A-Z][\w.'\-]*(?: [A-Z][\w.'\-]*){0,2}):\s*(.+)$")

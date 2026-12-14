@@ -7,3 +7,9 @@ uvicorn>=0.29
 streamlit>=1.50
 pandas>=2.0
 pytest>=8.0
+# Relational persistence
+sqlalchemy>=2.0
+# Vector storage + embeddings
+chromadb>=1.0
+sentence-transformers>=4.0
+torch>=2.4

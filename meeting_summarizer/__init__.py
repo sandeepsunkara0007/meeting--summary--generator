@@ -1,5 +1,5 @@
 from .config import Settings
-from .schemas import Meeting, Section
-from .service import MeetingSummarizer
+from .core.service import MeetingSummarizer
+from .domain.schemas import Meeting, Section
 
 __all__ = ["Settings", "Meeting", "Section", "MeetingSummarizer"]

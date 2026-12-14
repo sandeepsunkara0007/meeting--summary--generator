@@ -4,7 +4,7 @@ from meeting_summarizer.config import Settings
 from meeting_summarizer.llm import get_llm
 from meeting_summarizer.llm.deepseek_client import DeepSeekClient
 from meeting_summarizer.llm.mock_client import MockLLM
-from meeting_summarizer.schemas import AgendaOut
+from meeting_summarizer.domain.schemas import AgendaOut
 
 
 def test_deepseek_client_forced_tool_use_and_inlined_schema(monkeypatch):
@@ -63,5 +63,6 @@ def test_deepseek_client_forced_tool_use_and_inlined_schema(monkeypatch):
 def test_provider_selection():
     assert isinstance(get_llm(Settings(deepseek_api_key="sk"), "auto"), DeepSeekClient)
     assert isinstance(get_llm(Settings(deepseek_api_key="sk"), "deepseek"), DeepSeekClient)
-    assert isinstance(get_llm(Settings(), "auto"), MockLLM)
-    assert isinstance(get_llm(Settings(), "mock"), MockLLM)
+    no_keys = Settings(deepseek_api_key=None, anthropic_api_key=None)
+    assert isinstance(get_llm(no_keys, "auto"), MockLLM)
+    assert isinstance(get_llm(no_keys, "mock"), MockLLM)

@@ -2,6 +2,8 @@ __pycache__/
 .env
 .venv/
 data/*.json
+data/*.db
+data/chroma/
 .pytest_cache/
 
 # VS Code modernization tooling marker (not part of the app)

@@ -68,6 +68,10 @@ class Decision(DecisionRaw, Provenance):
 
 class ActionItem(ActionItemRaw, Provenance):
     due_date_iso: Optional[str] = None  # resolved deterministically by code, null if ambiguous
+    # Lifecycle fields — set by code only, never by the LLM.
+    status: Literal["pending", "in_progress", "completed", "overdue"] = "pending"
+    original_meeting_id: Optional[str] = None  # set when carried forward from a past meeting
+    last_updated: Optional[dt.datetime] = None
 
 
 class Meeting(BaseModel):
@@ -80,6 +84,8 @@ class Meeting(BaseModel):
     agenda: List[AgendaItem] = []
     decisions: List[Decision] = []
     action_items: List[ActionItem] = []
+    carried_tasks: List[ActionItem] = []  # incomplete tasks carried forward from past meetings
     warnings: List[str] = []
     model: Optional[str] = None
-    created_at: dt.datetime = Field(default_factory=lambda: dt.datetime.now(dt.timezone.utc))
+    created_at: dt.datetime = Field(default_factory=lambda: dt.datetime.now(dt.timezone.utc).replace(tzinfo=None))
+    updated_at: Optional[dt.datetime] = None

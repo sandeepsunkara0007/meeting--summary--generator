@@ -3,9 +3,9 @@ import re
 from difflib import SequenceMatcher
 from typing import List, Tuple
 
+from ..domain.schemas import Meeting, Section
+from ..domain.sections import SECTIONS
 from .dates import resolve_due
-from .schemas import Meeting, Section
-from .sections import SECTIONS
 
 _PUNCT = re.compile(r"[^\w\s]")
 _VAGUE_OWNERS = {"team", "everyone", "everybody", "all", "tbd", "unknown", "none", "n a", "someone", "we"}

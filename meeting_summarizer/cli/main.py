@@ -1,12 +1,14 @@
+"""Command-line interface: `python -m meeting_summarizer.cli summarize <file>`."""
+from __future__ import annotations
+
 import argparse
 import datetime as dt
-import json
 import sys
 
-from .ingestion import FileSource
-from .render import render_markdown
-from .schemas import Section
-from .service import MeetingSummarizer
+from ..core.render import render_markdown
+from ..core.service import MeetingSummarizer
+from ..domain.schemas import Section
+from ..ingestion import FileSource
 
 
 def main(argv=None):

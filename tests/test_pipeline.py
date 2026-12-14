@@ -2,21 +2,27 @@ import datetime as dt
 from pathlib import Path
 
 from meeting_summarizer.config import Settings
-from meeting_summarizer.dates import resolve_due
-from meeting_summarizer.grounding import evidence_score, normalize
+from meeting_summarizer.core.dates import resolve_due
+from meeting_summarizer.core.grounding import evidence_score, normalize
+from meeting_summarizer.core.service import MeetingSummarizer
+from meeting_summarizer.domain.schemas import (ActionItemRaw, ActionItemsOut, DecisionRaw,
+                                               DecisionsOut, Section)
 from meeting_summarizer.ingestion import FileSource, TextSource
 from meeting_summarizer.llm import MockLLM
-from meeting_summarizer.memory import MeetingStore, PastMeetingRetriever
-from meeting_summarizer.schemas import ActionItemRaw, ActionItemsOut, DecisionRaw, DecisionsOut, Section
-from meeting_summarizer.service import MeetingSummarizer
+from meeting_summarizer.memory import (ChromaVectorStore, HashEmbedder, MeetingStore,
+                                       PastMeetingRetriever)
 
 S1 = Path("samples/weekly_sync_2026-12-07.txt")
 S2 = Path("samples/weekly_sync_2026-12-14.txt")
 
 
 def make_service(tmp_path, llm=None):
-    store = MeetingStore(tmp_path / "m.json")
-    return MeetingSummarizer(llm or MockLLM(), store, PastMeetingRetriever(store), Settings())
+    store = MeetingStore(f"sqlite:///{(tmp_path / 'm.db').as_posix()}")
+    vector_store = ChromaVectorStore(tmp_path / "chroma")
+    embedder = HashEmbedder()
+    retriever = PastMeetingRetriever(store, vector_store, embedder, top_k=3, min_score=0.05)
+    settings = Settings(embedding_backend="hash")
+    return MeetingSummarizer(llm or MockLLM(), store, retriever, settings, vector_store, embedder)
 
 
 class FabricatingLLM(MockLLM):
@@ -39,6 +45,20 @@ class SpyLLM(MockLLM):
     def generate_structured(self, *, system, user, schema, schema_name):
         self.prompts.append(user)
         return super().generate_structured(system=system, user=user, schema=schema, schema_name=schema_name)
+
+
+class HistoryLeakLLM(SpyLLM):
+    """Tries to turn a *past* meeting's decision into a current one, to prove
+    the grounding verifier blocks historical contamination."""
+
+    def generate_structured(self, *, system, user, schema, schema_name):
+        out = super().generate_structured(system=system, user=user, schema=schema,
+                                          schema_name=schema_name)
+        if schema is DecisionsOut:
+            out.items.append(DecisionRaw(
+                decision="Move the launch to February 3rd",
+                evidence="After weighing it up, we've decided to move the launch to February 3rd."))
+        return out
 
 
 def test_header_and_participants_parsed():
@@ -67,11 +87,25 @@ def test_fabricated_items_are_dropped_and_owner_cleared(tmp_path):
 
 
 def test_ungrounded_can_be_flagged_instead_of_dropped(tmp_path):
-    store = MeetingStore(tmp_path / "m.json")
+    store = MeetingStore(f"sqlite:///{(tmp_path / 'm.db').as_posix()}")
     svc = MeetingSummarizer(FabricatingLLM(), store, None, Settings(drop_ungrounded=False))
     m = svc.summarize(FileSource(S1), use_history=False)
     flagged = [d for d in m.decisions if not d.grounded]
     assert len(flagged) == 1 and "Budget" in flagged[0].decision
+
+
+def test_historical_context_cannot_create_current_decisions(tmp_path):
+    svc = make_service(tmp_path)
+    svc.summarize(FileSource(S1))  # index S1, whose decision mentions February 3rd
+    leaky = HistoryLeakLLM()
+    svc.llm = leaky
+    m = svc.summarize(TextSource("Priya: Welcome everyone.\nMarcus: The weather is nice today."),
+                      title="Unrelated Standup", use_history=True)
+    # Historical context was injected into the prompt...
+    assert any("<past_context>" in p and "February 3rd" in p for p in leaky.prompts)
+    # ...but the leaked historical decision has no evidence in the CURRENT transcript,
+    # so the verifier drops it.
+    assert not any("February 3rd" in d.decision for d in m.decisions)
 
 
 def test_regenerate_only_touches_one_section(tmp_path):
