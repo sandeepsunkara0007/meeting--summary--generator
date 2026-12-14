@@ -1,0 +1,8 @@
+__pycache__/
+.env
+.venv/
+data/*.json
+.pytest_cache/
+
+# VS Code modernization tooling marker (not part of the app)
+.github/modernize/

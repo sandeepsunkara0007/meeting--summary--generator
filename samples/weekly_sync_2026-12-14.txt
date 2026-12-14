@@ -1,0 +1,16 @@
+Meeting: Project Atlas - Weekly Sync
+Date: 2026-12-14
+Attendees: Priya, Marcus, Elena, Sam
+
+Priya: Let's review the load test results first.
+Elena: I investigated the pool settings. Raising the pool size fixed the timeouts, and we now pass at 800 requests per second.
+Priya: Excellent. Moving on to the launch announcement.
+Sam: The draft is ready. Legal still needs to review the compliance paragraph.
+Marcus: Legal came back about the vendor contract. They approved it with one change to the liability clause.
+Priya: Then we've decided to sign the vendor contract as amended.
+Priya: Marcus, can you send the signed contract to procurement by Wednesday?
+Marcus: Yes, I will send it by Wednesday.
+Priya: Let's talk about the beta program. Should we open it to 50 customers or 200?
+Elena: I think 50 is safer, but I don't have strong data either way.
+Priya: Let's not decide today. Sam, please collect customer sign-up numbers before next Monday.
+Sam: Will do.

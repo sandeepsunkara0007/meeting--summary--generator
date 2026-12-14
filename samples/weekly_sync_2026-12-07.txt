@@ -1,0 +1,18 @@
+Meeting: Project Atlas - Weekly Sync
+Date: 2026-12-07
+Attendees: Priya, Marcus, Elena, Sam
+
+Priya: Thanks everyone. Let's start with the status of the payments migration.
+Marcus: We finished the schema changes on staging. The only blocker is the load test, which keeps timing out above 500 requests per second.
+Priya: Okay. Elena, do you think the timeout is the connection pool?
+Elena: Probably. I'll investigate the pool settings and report back by Friday.
+Priya: Great. Next topic, the launch date. Sam, where do we stand on the marketing side?
+Sam: Marketing needs at least three weeks of notice. If we launch on January 20th we have to lock the date this week.
+Marcus: I'm worried January 20th is tight given the load test issue.
+Priya: Fair. After weighing it up, we've decided to move the launch to February 3rd.
+Sam: Works for me. I will update the launch announcement draft by Wednesday.
+Priya: Let's also talk about the vendor contract. Legal still hasn't signed off.
+Marcus: I can ping legal tomorrow to get an update.
+Priya: We also agreed to drop the legacy export feature from the first release.
+Elena: Makes sense, nobody is using it.
+Priya: Okay, that's it. Thanks everyone.
