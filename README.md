@@ -4,6 +4,37 @@ Turns raw meeting notes or transcripts into a structured summary: **agenda/topic
 Built around one idea: *an extraction tool that is allowed to say "nothing here"* rather than a summariser that fills gaps.
 Historical meetings are retrieved semantically and injected as context for continuity — but can never create new decisions.
 
+## Quick start — run locally without an API key (offline / mock mode)
+
+Everything runs offline with the built-in rule-based `MockLLM` — no key, no network, no cost.
+
+```powershell
+cd meeting--summary--generator
+pip install -r requirements.txt
+
+# 1. Tests (no API key needed)
+python -m pytest -q
+
+# 2. CLI — force the offline mock extractor
+python -m meeting_summarizer.cli summarize samples\weekly_sync_2026-12-07.txt --provider mock
+
+# 3. Web UI — choose LLM provider = "mock" in the sidebar
+python -m streamlit run streamlit_app.py
+
+# 4. REST API — docs at http://127.0.0.1:8000/docs
+python -m uvicorn meeting_summarizer.api:app --reload
+```
+
+To guarantee no key is picked up from `.env`, clear the environment variables first (optional):
+
+```powershell
+$env:DEEPSEEK_API_KEY = ''
+$env:ANTHROPIC_API_KEY = ''
+$env:EMBEDDING_BACKEND = 'hash'   # skip loading the embedding model (deterministic offline fallback)
+```
+
+With both keys empty, `auto` provider falls back to `mock`. When you have a key, add it to `.env` and the same commands use DeepSeek (or Anthropic) automatically.
+
 ## 1. Project overview
 
 - **Input:** raw pasted text, a sample transcript, or an uploaded `.txt` file (plus an audio integration point).
